@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Рейтинг команд Dota 2 — DotaStat{% endblock %}
+{% block desc %}Рейтинг активных киберспортивных команд по Dota 2 с делением на Tier 1 и Tier 2.{% endblock %}
+{% block content %}
+<section class="hero-banner"><h1>Рейтинг команд</h1><p>Активные команды по рейтингу</p></section>
+<section class="panel">
+  {% for t in teams %}
+  <a class="row" href="{{ url_for('team', team_id=t.team_id) }}">
+    <em>{{ t.rank }}</em>
+    {% if t.logo_url %}<img src="{{ t.logo_url }}" class="tlogo" loading="lazy">{% else %}<i class="tlogo"></i>{% endif %}
+    <span>{{ t.name }}</span>
+    {% if t.tier %}<span class="tb t{{ t.tier }}">Tier {{ t.tier }}</span>{% endif %}
+    <em>{{ t.wins or 0 }}–{{ t.losses or 0 }}</em>
+    <b>{{ (t.rating or 0)|round|int }}</b>
+  </a>
+  {% else %}<p class="muted">Не удалось загрузить команды. Обнови страницу через минуту.</p>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Дуэль винрейтов — DotaStat{% endblock %}
+{% block desc %}Игра: угадай, у какого героя Dota 2 винрейт выше. Собери максимальную серию!{% endblock %}
+{% block content %}
+<section class="hero-banner"><h1>Дуэль винрейтов</h1>
+  <p>У кого винрейт выше? Серия: <b id="score">0</b> · Рекорд: <b id="best">0</b></p></section>
+<div class="duel" id="duel"></div>
+<p class="muted" id="msg" style="text-align:center;margin-top:18px">Выбери героя</p>
+
+<script>
+  const heroes = {{ heroes|tojson }};
+  let score = 0, best = 0, locked = false;
+  const box = document.getElementById('duel'), msg = document.getElementById('msg');
+  const rand = () => heroes[Math.floor(Math.random() * heroes.length)];
+
+  function round() {
+    locked = false;
+    msg.textContent = 'Выбери героя';
+    let a = rand(), b = rand();
+    while (b === a || b.wr === a.wr) b = rand();
+    box.innerHTML = '';
+    [a, b].forEach(h => {
+      const c = document.createElement('button');
+      c.className = 'duel-card';
+      c.innerHTML = `<img src="${h.img}"><b>${h.name}</b><span class="wr">?</span>`;
+      c.onclick = () => pick(c, h, h === a ? b : a);
+      box.appendChild(c);
+      h.el = c;
+    });
+  }
+
+  function pick(c, h, other) {
+    if (locked) return;
+    locked = true;
+    [h, other].forEach(x => x.el.querySelector('.wr').textContent = x.wr + '%');
+    if (h.wr > other.wr) {
+      c.classList.add('ok'); score++; best = Math.max(best, score); msg.textContent = 'Верно!';
+    } else {
+      c.classList.add('no'); score = 0; msg.textContent = 'Мимо, серия сброшена';
+    }
+    document.getElementById('score').textContent = score;
+    document.getElementById('best').textContent = best;
+    setTimeout(round, 1500);
+  }
+  round();
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Поиск: {{ q }} — DotaStat{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Результаты по запросу «{{ q }}»</h2>
+  {% for p in players[:30] %}
+  <a class="row" href="{{ url_for('player', account_id=p.account_id) }}">
+    {% if p.avatarfull %}<img src="{{ p.avatarfull }}" class="round">{% endif %}
+    <span>{{ p|pname }}</span><em>{{ p.account_id }}</em>
+  </a>
+  {% else %}<p class="muted">Ничего не нашлось. Попробуй точный ник или Account ID.</p>{% endfor %}
+</section>
+{% endblock %}

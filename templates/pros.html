@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Про-игроки Tier 1 и Tier 2 — DotaStat{% endblock %}
+{% block desc %}Профессиональные игроки Dota 2 из команд Tier 1 и Tier 2: поиск по нику и команде, статистика каждого.{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <h1>Киберспортсмены</h1>
+  <p>Игроки команд Tier 1 и Tier 2. Тир определяется по рейтингу команды.</p>
+  <input id="filter" class="filter" placeholder="Ник или команда…">
+  <div class="chips" id="chips">
+    <button class="on" data-tier="">Все</button><button data-tier="1">Tier 1</button><button data-tier="2">Tier 2</button>
+  </div>
+</section>
+{% if not players %}<p class="muted" style="text-align:center">Не удалось загрузить список игроков. Обнови страницу через минуту.</p>{% endif %}
+<div class="grid">
+  {% for p in players %}
+  <a class="card pcard" href="{{ url_for('player', account_id=p.account_id) }}"
+     data-q="{{ (p.name ~ ' ' ~ p.team_name)|lower }}" data-tier="{{ p.tier }}">
+    {% if p.avatarfull %}<img src="{{ p.avatarfull }}" class="round" loading="lazy">{% endif %}
+    <b>{{ p.name }}</b>
+    <small>{{ p.team_name }}{% if p.country_code %} · {{ p.country_code|flag }}{% endif %}</small>
+    <span class="tb t{{ p.tier }}">Tier {{ p.tier }}</span>
+  </a>
+  {% endfor %}
+</div>
+<script>
+  const cards = [...document.querySelectorAll('.pcard')];
+  let tier = '';
+  function apply() {
+    const q = document.getElementById('filter').value.toLowerCase();
+    cards.forEach(c => c.style.display = c.dataset.q.includes(q) && (!tier || c.dataset.tier === tier) ? '' : 'none');
+  }
+  document.getElementById('filter').oninput = apply;
+  document.getElementById('chips').onclick = e => {
+    if (e.target.tagName !== 'BUTTON') return;
+    document.querySelectorAll('#chips button').forEach(b => b.classList.remove('on'));
+    e.target.classList.add('on');
+    tier = e.target.dataset.tier;
+    apply();
+  };
+</script>
+{% endblock %}

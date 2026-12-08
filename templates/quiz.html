@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block desc %}Викторина «Угадай героя Dota 2» по размытой картинке. Побей свой рекорд!{% endblock %}
+{% block title %}Викторина — DotaStat{% endblock %}
+{% block content %}
+<section class="hero-banner"><h1>Угадай героя</h1>
+  <p>Счёт: <b id="score">0</b> · Серия: <b id="streak">0</b> · Рекорд: <b id="best">0</b></p></section>
+<div class="quiz">
+  <img id="pic" alt="">
+  <div class="options" id="opts"></div>
+</div>
+
+<script>
+  const heroes = {{ heroes|tojson }};
+  let score = 0, streak = 0, best = 0, answer = null, locked = false;
+  const pic = document.getElementById('pic'), opts = document.getElementById('opts');
+
+  const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  function next() {
+    locked = false;
+    answer = rand(heroes);
+    pic.src = answer.img;
+    pic.className = 'blur';
+    const variants = [answer];
+    while (variants.length < 4) {
+      const h = rand(heroes);
+      if (!variants.includes(h)) variants.push(h);
+    }
+    variants.sort(() => Math.random() - 0.5);
+    opts.innerHTML = '';
+    variants.forEach(h => {
+      const b = document.createElement('button');
+      b.textContent = h.name;
+      b.onclick = () => pick(b, h);
+      opts.appendChild(b);
+    });
+  }
+
+  function pick(btn, h) {
+    if (locked) return;
+    locked = true;
+    pic.className = '';
+    if (h === answer) {
+      btn.classList.add('ok'); score++; streak++; best = Math.max(best, streak);
+    } else {
+      btn.classList.add('no'); streak = 0;
+      [...opts.children].find(b => b.textContent === answer.name).classList.add('ok');
+    }
+    document.getElementById('score').textContent = score;
+    document.getElementById('streak').textContent = streak;
+    document.getElementById('best').textContent = best;
+    setTimeout(next, 1300);
+  }
+  next();
+</script>
+{% endblock %}

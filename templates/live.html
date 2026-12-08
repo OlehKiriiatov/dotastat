@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Live-матчи Dota 2 — DotaStat{% endblock %}
+{% block desc %}Матчи Dota 2, идущие прямо сейчас: счёт, герои, преимущество по золоту и зрители.{% endblock %}
+{% block content %}
+<section class="hero-banner"><h1>🔴 Live</h1><p>Матчи, которые идут прямо сейчас. Страница обновляется сама раз в минуту.</p></section>
+{% for g in games %}
+<div class="live">
+  <div class="side">{% for h in g.rad %}<img src="{{ h.img }}" title="{{ h.name }}">{% endfor %}</div>
+  <div class="mid">
+    <small>{{ g.rn }} vs {{ g.dn }}</small>
+    <b>{{ g.rs }} : {{ g.ds }}</b>
+    <small>⏱ {{ g.time }} · 👁 {{ g.spec }}{% if g.mmr %} · ~{{ g.mmr }} MMR{% endif %}</small>
+    <small class="{{ 'good' if g.lead >= 0 else 'bad' }}">{{ '+' if g.lead > 0 }}{{ g.lead }} золота у Radiant</small>
+  </div>
+  <div class="side">{% for h in g.dire %}<img src="{{ h.img }}" title="{{ h.name }}">{% endfor %}</div>
+</div>
+{% else %}
+<p class="muted" style="text-align:center">Сейчас нет данных о live-матчах. Попробуй обновить через минуту.</p>
+{% endfor %}
+<script>setTimeout(() => location.reload(), 60000);</script>
+{% endblock %}

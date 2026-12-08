@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}DotaStat — винрейт героев Dota 2 и мета{% endblock %}
+{% block desc %}Винрейт и популярность всех героев Dota 2 по рангам, сортировка и фильтры по атрибуту.{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <h1>Статистика героев</h1>
+  <p>Винрейт и популярность по всем рангам</p>
+  <div class="toolbar">
+    <input id="filter" class="filter" placeholder="Найти героя…">
+    <select id="sort" class="filter">
+      <option value="name">По имени</option>
+      <option value="wr">По винрейту</option>
+      <option value="picks">По популярности</option>
+    </select>
+  </div>
+  <div class="chips" id="chips">
+    <button class="on" data-attr="">Все</button>
+    <button data-attr="str">Сила</button>
+    <button data-attr="agi">Ловкость</button>
+    <button data-attr="int">Интеллект</button>
+    <button data-attr="all">Универсалы</button>
+  </div>
+</section>
+
+<section class="dash">
+  <a class="today" href="{{ url_for('hero', hero_id=today.id) }}">
+    <img src="{{ today.img }}" alt="{{ today.name }}">
+    <div><small>⭐ Герой дня</small><b>{{ today.name }}</b><span>{{ today.winrate }}% винрейт</span></div>
+  </a>
+  <div class="kpi"><b>{{ stats.total }}</b><span>героев</span></div>
+  <div class="kpi"><b>{{ stats.matches }}</b><span>матчей в выборке</span></div>
+  <a class="kpi" href="{{ url_for('hero', hero_id=stats.best.id) }}"><b class="good">{{ stats.best.winrate }}%</b><span>лучший винрейт: {{ stats.best.name }}</span></a>
+  <a class="kpi" href="{{ url_for('hero', hero_id=stats.popular.id) }}"><b>{{ stats.popular.name }}</b><span>самый популярный</span></a>
+</section>
+
+<div class="grid" id="grid">
+  {% for h in heroes|sort(attribute='name') %}
+  <a class="card" href="{{ url_for('hero', hero_id=h.id) }}" data-name="{{ h.name|lower }}"
+     data-attr="{{ h.attr }}" data-wr="{{ h.winrate }}" data-picks="{{ h.picks }}">
+    <img src="{{ h.img }}" alt="{{ h.name }}" loading="lazy">
+    <div class="card-body">
+      <b>{{ h.name }}</b>
+      <span class="wr {{ 'good' if h.winrate >= 50 else 'bad' }}">{{ h.winrate }}%</span>
+      <div class="bar"><i style="width: {{ h.winrate }}%"></i></div>
+      <small>{{ "{:,}".format(h.picks).replace(",", " ") }} игр</small>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+<script>
+  const grid = document.getElementById('grid');
+  const cards = [...grid.children];
+  let attr = '';
+
+  function apply() {
+    const q = document.getElementById('filter').value.toLowerCase();
+    const by = document.getElementById('sort').value;
+    cards.sort((a, b) => by === 'name' ? a.dataset.name.localeCompare(b.dataset.name)
+                                       : b.dataset[by] - a.dataset[by]);
+    cards.forEach(c => {
+      c.style.display = c.dataset.name.includes(q) && (!attr || c.dataset.attr === attr) ? '' : 'none';
+      grid.appendChild(c);
+    });
+  }
+
+  document.getElementById('filter').oninput = apply;
+  document.getElementById('sort').onchange = apply;
+  document.getElementById('chips').onclick = e => {
+    if (e.target.tagName !== 'BUTTON') return;
+    document.querySelectorAll('#chips button').forEach(b => b.classList.remove('on'));
+    e.target.classList.add('on');
+    attr = e.target.dataset.attr;
+    apply();
+  };
+</script>
+{% endblock %}

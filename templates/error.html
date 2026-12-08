@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Ошибка {{ code }} — DotaStat{% endblock %}
+{% block robots %}noindex{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <h1>{{ code }}</h1>
+  <p>{% if code == 404 %}Такой страницы нет{% elif code == 503 %}OpenDota сейчас не отвечает, попробуй через минуту{% else %}Что-то пошло не так, попробуй обновить страницу{% endif %}</p>
+  <a href="/" class="btn">На главную</a>
+</section>
+{% endblock %}
