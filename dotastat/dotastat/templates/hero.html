@@ -5,13 +5,25 @@
 <section class="profile">
   <img src="{{ hero.img }}" class="big-img">
   <div>
-    <h1>{{ hero.name }}</h1>
+    <h1>{{ hero.name }} <button class="fav" id="fav" title="В избранное">☆</button></h1>
     <p class="muted">{{ hero.roles|join(" · ") }}</p>
     <div class="stats">
       <div><b class="{{ 'good' if hero.winrate >= 50 else 'bad' }}">{{ hero.winrate }}%</b><span>Винрейт</span></div>
       <div><b>{{ "{:,}".format(hero.picks).replace(",", " ") }}</b><span>Матчей</span></div>
     </div>
   </div>
+</section>
+
+<section class="panel">
+  <h2>Винрейт по рангам</h2>
+  <div class="ranks">
+    {% for r in hero.ranks %}
+    {% set hgt = [[(r - 40) * 5, 4]|max, 100]|min %}
+    <div class="rk"><em>{{ r }}%</em><div class="col"><i class="{{ 'g' if r >= 50 else 'r' }}" style="height: {{ hgt }}%"></i></div>
+      <span>{{ ["Herald", "Guardian", "Crusader", "Archon", "Legend", "Ancient", "Divine", "Immortal"][loop.index0] }}</span></div>
+    {% endfor %}
+  </div>
+  <p class="muted" style="margin-top:14px">Про-сцена: {{ hero.pro_pick }} пиков, {{ (hero.pro_win / hero.pro_pick * 100)|round(1) if hero.pro_pick else 0 }}% побед</p>
 </section>
 
 <div class="two-col">
@@ -27,4 +39,16 @@
   </section>
   {% endfor %}
 </div>
+<script>
+  const id = {{ hero.id }}, btn = document.getElementById('fav');
+  const load = () => { try { return JSON.parse(localStorage.getItem('fav') || '[]'); } catch (e) { return []; } };
+  const paint = () => { btn.textContent = load().includes(id) ? '★' : '☆'; };
+  btn.onclick = () => {
+    let f = load();
+    f = f.includes(id) ? f.filter(x => x !== id) : [...f, id];
+    try { localStorage.setItem('fav', JSON.stringify(f)); } catch (e) {}
+    paint();
+  };
+  paint();
+</script>
 {% endblock %}

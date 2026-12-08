@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Тир-лист героев Dota 2 — DotaStat{% endblock %}
+{% block desc %}Тир-лист героев Dota 2 по реальному винрейту: от S до D. Обновляется автоматически.{% endblock %}
+{% block content %}
+<section class="hero-banner"><h1>Тир-лист</h1><p>Герои разложены по винрейту (только с большой выборкой матчей)</p></section>
+{% for name, heroes in groups.items() %}
+<div class="tier">
+  <div class="tier-label t{{ name }}">{{ name }}</div>
+  <div class="tier-heroes">
+    {% for h in heroes %}
+    <a href="{{ url_for('hero', hero_id=h.id) }}" title="{{ h.name }} — {{ h.winrate }}%">
+      <img src="{{ h.img }}" alt="{{ h.name }}" loading="lazy"><small>{{ h.winrate }}%</small>
+    </a>
+    {% else %}<span class="muted">Пусто</span>{% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

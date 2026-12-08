@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Избранные герои — DotaStat{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block content %}
+<section class="hero-banner"><h1>⭐ Избранное</h1><p>Герои, которых ты отметил звёздочкой на их странице</p></section>
+<p class="muted" id="empty" style="text-align:center;display:none">Пока пусто. Открой любого героя и нажми ☆ рядом с именем.</p>
+<div class="grid">
+  {% for h in heroes %}
+  <a class="card" style="display:none" data-id="{{ h.id }}" href="{{ url_for('hero', hero_id=h.id) }}">
+    <img src="{{ h.img }}" alt="{{ h.name }}" loading="lazy">
+    <div class="card-body"><b>{{ h.name }}</b>
+      <span class="wr {{ 'good' if h.winrate >= 50 else 'bad' }}">{{ h.winrate }}%</span></div>
+  </a>
+  {% endfor %}
+</div>
+<script>
+  let fav = [];
+  try { fav = JSON.parse(localStorage.getItem('fav') || '[]'); } catch (e) {}
+  let shown = 0;
+  document.querySelectorAll('.card').forEach(c => {
+    if (fav.includes(+c.dataset.id)) { c.style.display = ''; shown++; }
+  });
+  if (!shown) document.getElementById('empty').style.display = '';
+</script>
+{% endblock %}

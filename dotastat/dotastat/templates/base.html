@@ -17,19 +17,33 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>
+    // тему ставим до отрисовки, чтобы не мигало
+    try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; } catch (e) {}
+  </script>
 </head>
 <body>
   <header class="nav">
     <a href="/" class="logo">Dota<span>Stat</span></a>
     <nav class="links">
-      <a href="/meta">Мета</a><a href="/pros">Про-игроки</a><a href="/teams">Команды</a><a href="/matches">Матчи</a><a href="/compare">Сравнение</a><a href="/counter">Контрпики</a>
-      <a href="/quiz">Викторина</a>
+      <div class="dd"><span>Герои ▾</span><div class="dd-menu"><a href="/tier">Тир-лист</a><a href="/meta">Мета</a><a href="/counter">Контрпики</a><a href="/random">🎲 Случайный</a></div></div>
+      <div class="dd"><span>Киберспорт ▾</span><div class="dd-menu"><a href="/live">🔴 Live</a><a href="/pros">Про-игроки</a><a href="/teams">Команды</a><a href="/matches">Матчи</a></div></div>
+      <div class="dd"><span>Игры ▾</span><div class="dd-menu"><a href="/quiz">Угадай героя</a><a href="/duel">Дуэль винрейтов</a></div></div>
+      <a href="/compare">Сравнение</a><a href="/favorites">⭐ Избранное</a>
     </nav>
     <form action="/search" class="search">
       <input name="q" placeholder="Ник или Account ID игрока…">
     </form>
+    <button id="theme" class="theme" title="Сменить тему">🌙</button>
   </header>
   <main class="wrap">{% block content %}{% endblock %}</main>
   <footer>Данные: OpenDota API · Проект не связан с Valve</footer>
+<script>
+  document.getElementById('theme').onclick = () => {
+    const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('theme', t); } catch (e) {}
+  };
+</script>
 </body>
 </html>

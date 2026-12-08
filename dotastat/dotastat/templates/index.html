@@ -22,6 +22,17 @@
   </div>
 </section>
 
+<section class="dash">
+  <a class="today" href="{{ url_for('hero', hero_id=today.id) }}">
+    <img src="{{ today.img }}" alt="{{ today.name }}">
+    <div><small>⭐ Герой дня</small><b>{{ today.name }}</b><span>{{ today.winrate }}% винрейт</span></div>
+  </a>
+  <div class="kpi"><b>{{ stats.total }}</b><span>героев</span></div>
+  <div class="kpi"><b>{{ stats.matches }}</b><span>матчей в выборке</span></div>
+  <a class="kpi" href="{{ url_for('hero', hero_id=stats.best.id) }}"><b class="good">{{ stats.best.winrate }}%</b><span>лучший винрейт: {{ stats.best.name }}</span></a>
+  <a class="kpi" href="{{ url_for('hero', hero_id=stats.popular.id) }}"><b>{{ stats.popular.name }}</b><span>самый популярный</span></a>
+</section>
+
 <div class="grid" id="grid">
   {% for h in heroes|sort(attribute='name') %}
   <a class="card" href="{{ url_for('hero', hero_id=h.id) }}" data-name="{{ h.name|lower }}"

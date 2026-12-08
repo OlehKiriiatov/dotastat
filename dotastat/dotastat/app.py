@@ -1,5 +1,6 @@
 import time
 import random
+from datetime import date
 import requests
 import os
 from flask import Flask, render_template, redirect, url_for, request, abort, Response
@@ -14,9 +15,9 @@ CACHE = {}  # url -> (время, данные), чтобы не долбить 
 TTL = 600
 
 
-def fetch(path):
+def fetch(path, ttl=TTL):
     now = time.time()
-    if path in CACHE and now - CACHE[path][0] < TTL:
+    if path in CACHE and now - CACHE[path][0] < ttl:
         return CACHE[path][1]
     try:
         r = requests.get(API + path, timeout=10)
@@ -43,6 +44,11 @@ def get_heroes():
             "roles": h["roles"],
             "picks": picks,
             "winrate": round(wins / picks * 100, 2) if picks else 0,
+            # винрейт по каждому рангу: от Herald до Immortal
+            "ranks": [round(h.get(f"{i}_win", 0) / h[f"{i}_pick"] * 100, 1) if h.get(f"{i}_pick") else 0
+                      for i in range(1, 9)],
+            "pro_pick": h.get("pro_pick", 0),
+            "pro_win": h.get("pro_win", 0),
         })
     return heroes
 
@@ -63,7 +69,15 @@ def index():
     heroes = get_heroes()
     if not heroes:
         abort(503)
-    return render_template("index.html", heroes=heroes)
+    # герой дня меняется раз в сутки и одинаков для всех
+    ordered = sorted(heroes, key=lambda h: h["id"])
+    today = ordered[date.today().toordinal() % len(ordered)]
+    solid = [h for h in heroes if h["picks"] > 5000]
+    stats = {"total": len(heroes),
+             "matches": f"{sum(h['picks'] for h in heroes) // 10:,}".replace(",", " "),
+             "best": max(solid or heroes, key=lambda h: h["winrate"]),
+             "popular": max(heroes, key=lambda h: h["picks"])}
+    return render_template("index.html", heroes=heroes, today=today, stats=stats)
 
 
 @app.route("/heroes/<int:hero_id>")
@@ -258,7 +272,7 @@ def robots():
 @app.route("/sitemap.xml")
 def sitemap():
     base = request.url_root.rstrip("/")
-    paths = ["/", "/meta", "/pros", "/teams", "/matches", "/counter", "/compare", "/quiz"]
+    paths = ["/", "/meta", "/pros", "/teams", "/matches", "/counter", "/compare", "/quiz", "/tier", "/live", "/duel"]
     paths += [f"/heroes/{h['id']}" for h in get_heroes()]
     urls = "".join(f"<url><loc>{base}{p}</loc></url>" for p in paths)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
@@ -266,7 +280,53 @@ def sitemap():
     return Response(xml, mimetype="application/xml")
 
 
+
+TIERS = [("S", 53), ("A", 51.5), ("B", 49.5), ("C", 47.5), ("D", 0)]
+
+
+@app.route("/tier")
+def tier():
+    solid = [h for h in get_heroes() if h["picks"] > 5000]
+    groups = {name: [] for name, _ in TIERS}
+    for h in sorted(solid, key=lambda h: -h["winrate"]):
+        for name, limit in TIERS:
+            if h["winrate"] >= limit:
+                groups[name].append(h)
+                break
+    return render_template("tier.html", groups=groups)
+
+
+@app.route("/live")
+def live():
+    heroes = {h["id"]: h for h in get_heroes()}
+    games = []
+    for g in (fetch("/live", ttl=30) or [])[:20]:
+        pl = g.get("players") or []
+        t = max(g.get("game_time") or 0, 0)
+        games.append({
+            "rad": [heroes[p["hero_id"]] for p in pl[:5] if p.get("hero_id") in heroes],
+            "dire": [heroes[p["hero_id"]] for p in pl[5:10] if p.get("hero_id") in heroes],
+            "rs": g.get("radiant_score", 0), "ds": g.get("dire_score", 0),
+            "rn": g.get("team_name_radiant") or "Radiant", "dn": g.get("team_name_dire") or "Dire",
+            "lead": g.get("radiant_lead", 0), "mmr": g.get("average_mmr"),
+            "spec": g.get("spectators", 0), "time": f"{t // 60}:{t % 60:02d}"})
+    games.sort(key=lambda g: -g["spec"])
+    return render_template("live.html", games=games)
+
+
+@app.route("/duel")
+def duel():
+    pool = [{"name": h["name"], "img": h["img"], "wr": h["winrate"]}
+            for h in get_heroes() if h["picks"] > 5000]
+    return render_template("duel.html", heroes=pool)
+
+
+@app.route("/favorites")
+def favorites():
+    # сами избранные хранятся в браузере, сервер просто отдаёт всех героев
+    return render_template("favorites.html", heroes=sorted(get_heroes(), key=lambda h: h["name"]))
+
+
 if __name__ == "__main__":
-    # HOST=0.0.0.0 открывает сайт для других устройств в твоей Wi-Fi сети
     app.run(host=os.environ.get("HOST", "127.0.0.1"),
             port=int(os.environ.get("PORT", 5000)), debug=True)
