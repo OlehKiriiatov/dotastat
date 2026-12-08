@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block desc %}{{ hero.name }} в Dota 2: винрейт {{ hero.winrate }}%, {{ hero.picks }} матчей, лучшие и худшие матчапы.{% endblock %}
+{% block title %}{{ hero.name }} — DotaStat{% endblock %}
+{% block content %}
+<section class="profile">
+  <img src="{{ hero.img }}" class="big-img">
+  <div>
+    <h1>{{ hero.name }}</h1>
+    <p class="muted">{{ hero.roles|join(" · ") }}</p>
+    <div class="stats">
+      <div><b class="{{ 'good' if hero.winrate >= 50 else 'bad' }}">{{ hero.winrate }}%</b><span>Винрейт</span></div>
+      <div><b>{{ "{:,}".format(hero.picks).replace(",", " ") }}</b><span>Матчей</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="two-col">
+  {% for title, rows, cls in [("Плохие матчапы", hard, "bad"), ("Хорошие матчапы", easy, "good")] %}
+  <section class="panel">
+    <h2>{{ title }}</h2>
+    {% for m in rows %}
+    <a class="row" href="{{ url_for('hero', hero_id=m.hero.id) }}">
+      <img src="{{ m.hero.img }}"><span>{{ m.hero.name }}</span>
+      <em>{{ m.games }} игр</em><b class="{{ cls }}">{{ m.wr }}%</b>
+    </a>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

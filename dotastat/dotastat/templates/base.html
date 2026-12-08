@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DotaStat — статистика Dota 2{% endblock %}</title>
+  <meta name="description" content="{% block desc %}Статистика героев Dota 2: винрейт, мета, контрпики, про-игроки, команды и матчи.{% endblock %}">
+  <meta name="robots" content="{% block robots %}index,follow{% endblock %}">
+  <link rel="canonical" href="{{ request.base_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DotaStat">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.desc() }}">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta name="theme-color" content="#0b0e17">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c5cff'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ED%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="nav">
+    <a href="/" class="logo">Dota<span>Stat</span></a>
+    <nav class="links">
+      <a href="/meta">Мета</a><a href="/pros">Про-игроки</a><a href="/teams">Команды</a><a href="/matches">Матчи</a><a href="/compare">Сравнение</a><a href="/counter">Контрпики</a>
+      <a href="/quiz">Викторина</a>
+    </nav>
+    <form action="/search" class="search">
+      <input name="q" placeholder="Ник или Account ID игрока…">
+    </form>
+  </header>
+  <main class="wrap">{% block content %}{% endblock %}</main>
+  <footer>Данные: OpenDota API · Проект не связан с Valve</footer>
+</body>
+</html>

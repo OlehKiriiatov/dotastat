@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block desc %}Результаты последних профессиональных матчей Dota 2: счёт, турнир, длительность.{% endblock %}
+{% block title %}Про-матчи — DotaStat{% endblock %}
+{% block content %}
+<section class="hero-banner"><h1>Последние про-матчи</h1><p>Результаты турнирных игр</p></section>
+<section class="panel">
+  {% for m in matches %}
+  <div class="row pm">
+    <b class="{{ 'good' if m.radiant_win }}">{{ m.radiant_name or 'Radiant' }}</b>
+    <span class="score">{{ m.radiant_score }} : {{ m.dire_score }}</span>
+    <b class="{{ 'good' if not m.radiant_win }}">{{ m.dire_name or 'Dire' }}</b>
+    <em class="league">{{ m.league_name }}</em>
+    <em>{{ m.duration|duration }}</em>
+    <em>{{ m.start_time|ago }}</em>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

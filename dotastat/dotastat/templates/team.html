@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block desc %}{{ t.name }}: рейтинг {{ t.rating|round|int }}, текущий состав и коронные герои команды.{% endblock %}
+{% block title %}{{ t.name }} — DotaStat{% endblock %}
+{% block content %}
+<section class="profile">
+  {% if t.logo_url %}<img src="{{ t.logo_url }}" class="logo big" onerror="this.style.display='none'">{% endif %}
+  <div>
+    <h1>{{ t.name }}</h1>
+    <div class="stats">
+      <div><b>{{ t.rating|round|int }}</b><span>Рейтинг</span></div>
+      <div><b class="good">{{ t.wins }}</b><span>Побед</span></div>
+      <div><b class="bad">{{ t.losses }}</b><span>Поражений</span></div>
+    </div>
+  </div>
+</section>
+<div class="two-col">
+  <section class="panel">
+    <h2>Состав</h2>
+    {% for p in roster %}
+    <a class="row" href="{{ url_for('player', account_id=p.account_id) }}">
+      <span>{{ p.name or p.account_id }}</span><em>{{ p.games_played }} игр</em>
+      <b class="{{ 'good' if p.wins * 2 >= p.games_played else 'bad' }}">{{ (p.wins / p.games_played * 100)|round|int if p.games_played else 0 }}%</b>
+    </a>
+    {% else %}<p class="muted">Нет данных о составе.</p>{% endfor %}
+  </section>
+  <section class="panel">
+    <h2>Коронные герои</h2>
+    {% for s in signature %}
+    <a class="row" href="{{ url_for('hero', hero_id=s.hero.id) }}">
+      <img src="{{ s.hero.img }}"><span>{{ s.hero.name }}</span>
+      <em>{{ s.games }} игр</em><b class="{{ 'good' if s.wr >= 50 else 'bad' }}">{{ s.wr }}%</b>
+    </a>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

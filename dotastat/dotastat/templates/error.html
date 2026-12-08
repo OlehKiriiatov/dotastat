@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block robots %}noindex{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <h1>{{ code }}</h1>
+  <p>{{ "Такой страницы нет" if code == 404 else "OpenDota сейчас не отвечает, попробуй позже" }}</p>
+  <a href="/" class="btn">На главную</a>
+</section>
+{% endblock %}

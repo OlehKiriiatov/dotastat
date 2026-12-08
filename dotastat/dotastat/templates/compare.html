@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block desc %}Сравнение двух игроков Dota 2: винрейт, убийства, смерти, помощь и KDA.{% endblock %}
+{% block title %}Сравнение игроков — DotaStat{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <h1>Сравнение игроков</h1>
+  <p>Введи два Account ID (есть в URL профиля)</p>
+  <form class="toolbar">
+    <input name="a" class="filter" placeholder="ID игрока 1" value="{{ a }}">
+    <input name="b" class="filter" placeholder="ID игрока 2" value="{{ b }}">
+    <button class="btn">Сравнить</button>
+  </form>
+  {% if error %}<p class="bad" style="margin-top:16px">{{ error }}</p>{% endif %}
+</section>
+
+{% if rows %}
+<section class="panel">
+  <div class="vs-head">
+    {% for s in [sa, sb] %}
+    <a href="{{ url_for('player', account_id=s.p.account_id) }}">
+      <img src="{{ s.p.avatarfull }}" class="round"><b>{{ s.p.name or s.p.personaname }}</b>
+    </a>
+    {% endfor %}
+  </div>
+  {% for label, x, y, low in rows %}
+  <div class="vs-row">
+    <b class="{{ 'good' if ((x < y) if low else (x > y)) }}">{{ x }}</b>
+    <span>{{ label }}</span>
+    <b class="{{ 'good' if ((y < x) if low else (y > x)) }}">{{ y }}</b>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block robots %}noindex,follow{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Результаты по запросу «{{ q }}»</h2>
+  {% for p in players %}
+  <a class="row" href="{{ url_for('player', account_id=p.account_id) }}">
+    <img src="{{ p.avatarfull }}" class="round"><span>{{ p.personaname }}</span><em>{{ p.account_id }}</em>
+  </a>
+  {% else %}<p class="muted">Ничего не нашлось.</p>{% endfor %}
+</section>
+{% endblock %}

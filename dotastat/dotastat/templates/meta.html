@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block desc %}Текущая мета Dota 2: герои с лучшим и худшим винрейтом и самые популярные пики.{% endblock %}
+{% block title %}Мета — DotaStat{% endblock %}
+{% block content %}
+<section class="hero-banner"><h1>Текущая мета</h1><p>Кто выигрывает и кого берут чаще всего</p></section>
+<div class="three-col">
+  {% for title, rows, key in [("🔥 Лучший винрейт", best, "wr"), ("💀 Худший винрейт", worst, "wr"), ("👥 Самые популярные", popular, "picks")] %}
+  <section class="panel">
+    <h2>{{ title }}</h2>
+    {% for h in rows %}
+    <a class="row" href="{{ url_for('hero', hero_id=h.id) }}">
+      <em>{{ loop.index }}</em><img src="{{ h.img }}"><span>{{ h.name }}</span>
+      {% if key == "wr" %}<b class="{{ 'good' if h.winrate >= 50 else 'bad' }}">{{ h.winrate }}%</b>
+      {% else %}<b>{{ "{:,}".format(h.picks).replace(",", " ") }}</b>{% endif %}
+    </a>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

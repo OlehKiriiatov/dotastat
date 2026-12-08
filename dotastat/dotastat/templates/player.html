@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block desc %}Статистика игрока {{ p.personaname }} в Dota 2: винрейт {{ wr }}%, KDA {{ kda }}, любимые герои и последние матчи.{% endblock %}
+{% block title %}{{ p.personaname }} — DotaStat{% endblock %}
+{% block content %}
+<section class="profile">
+  <img src="{{ p.avatarfull }}" class="big-img round">
+  <div>
+    <h1>{{ p.personaname }}</h1>
+    <p class="muted">ID {{ p.account_id }} · <a href="{{ url_for('compare', a=p.account_id) }}">сравнить с другим игроком</a></p>
+    {% if p.name %}<span class="badge">PRO · {{ p.name }}{% if p.team_name %} · {{ p.team_name }}{% endif %}{% if p.country_code %} · {{ p.country_code|upper }}{% endif %}</span>{% endif %}
+    <div class="stats">
+      <div><b class="good">{{ wl.win }}</b><span>Побед</span></div>
+      <div><b class="bad">{{ wl.lose }}</b><span>Поражений</span></div>
+      <div><b>{{ wr }}%</b><span>Винрейт</span></div>
+      <div><b>{{ kda }}</b><span>KDA</span></div>
+    </div>
+    <div class="form">{% for w in form %}<i class="{{ 'w' if w else 'l' }}"></i>{% endfor %}</div>
+  </div>
+</section>
+
+{% if top %}
+<section class="panel">
+  <h2>Любимые герои</h2>
+  {% for t in top %}
+  <a class="row" href="{{ url_for('hero', hero_id=t.hero.id) }}">
+    <img src="{{ t.hero.img }}"><span>{{ t.hero.name }}</span>
+    <em>{{ t.games }} игр</em><b class="{{ 'good' if t.wr >= 50 else 'bad' }}">{{ t.wr }}%</b>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Последние матчи</h2>
+  {% for m in matches %}
+  <div class="row match {{ 'win' if m.won else 'loss' }}">
+    {% if m.hero %}<img src="{{ m.hero.img }}"><span>{{ m.hero.name }}</span>{% else %}<span>—</span>{% endif %}
+    <b class="{{ 'good' if m.won else 'bad' }}">{{ 'Победа' if m.won else 'Поражение' }}</b>
+    <em>{{ m.kills }}/{{ m.deaths }}/{{ m.assists }}</em>
+    <em>{{ m.duration|duration }}</em>
+    <em>{{ m.start_time|ago }}</em>
+  </div>
+  {% else %}
+  <p class="muted">Профиль скрыт или матчей нет.</p>
+  {% endfor %}
+</section>
+{% endblock %}

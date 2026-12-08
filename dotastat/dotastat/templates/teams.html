@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block desc %}Рейтинг активных киберспортивных команд по Dota 2.{% endblock %}
+{% block title %}Команды — DotaStat{% endblock %}
+{% block content %}
+<section class="hero-banner"><h1>Рейтинг команд</h1><p>Активные команды по рейтингу</p></section>
+<section class="panel">
+  {% for t in teams %}
+  <a class="row" href="{{ url_for('team', team_id=t.team_id) }}">
+    <em>{{ loop.index }}</em>
+    {% if t.logo_url %}<img src="{{ t.logo_url }}" class="logo" onerror="this.style.visibility='hidden'">{% else %}<span class="logo"></span>{% endif %}
+    <span>{{ t.name }}</span>
+    <em>{{ t.wins }}–{{ t.losses }}</em>
+    <b>{{ t.rating|round|int }}</b>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

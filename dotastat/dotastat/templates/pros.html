@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block desc %}Профессиональные игроки Dota 2: поиск по нику и команде, статистика каждого киберспортсмена.{% endblock %}
+{% block title %}Про-игроки — DotaStat{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <h1>Киберспортсмены</h1>
+  <p>Профессиональные игроки и их статистика</p>
+  <input id="filter" class="filter" placeholder="Ник или команда…">
+</section>
+<div class="grid">
+  {% for p in players %}
+  <a class="card pcard" href="{{ url_for('player', account_id=p.account_id) }}"
+     data-q="{{ (p.name ~ ' ' ~ p.team_name)|lower }}">
+    <img src="{{ p.avatarfull }}" class="round" loading="lazy">
+    <b>{{ p.name }}</b>
+    <small>{{ p.team_name }}{% if p.country_code %} · {{ p.country_code|upper }}{% endif %}</small>
+  </a>
+  {% endfor %}
+</div>
+<script>
+  const cards = [...document.querySelectorAll('.pcard')];
+  document.getElementById('filter').oninput = e => {
+    const q = e.target.value.toLowerCase();
+    cards.forEach(c => c.style.display = c.dataset.q.includes(q) ? '' : 'none');
+  };
+</script>
+{% endblock %}

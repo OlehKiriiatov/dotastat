@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block desc %}Подбор контрпика в Dota 2: выбери героев противника и узнай, кем лучше ответить.{% endblock %}
+{% block title %}Контрпики — DotaStat{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <h1>Подбор контрпика</h1>
+  <p>Выбери до 5 героев противника — подскажем, кем лучше ответить</p>
+  <button class="btn" id="go">Подобрать</button>
+</section>
+
+{% if chosen %}
+<section class="panel">
+  <h2>Лучшие ответы</h2>
+  {% for r in results %}
+  <a class="row" href="{{ url_for('hero', hero_id=r.hero.id) }}">
+    <em>{{ loop.index }}</em><img src="{{ r.hero.img }}"><span>{{ r.hero.name }}</span>
+    <b class="good">{{ r.wr }}%</b>
+  </a>
+  {% else %}<p class="muted">Мало данных по этим героям.</p>{% endfor %}
+</section>
+{% endif %}
+
+<div class="tiles" id="tiles">
+  {% for h in heroes %}
+  <div class="tile {{ 'sel' if h.id in chosen }}" data-id="{{ h.id }}" title="{{ h.name }}">
+    <img src="{{ h.img }}" loading="lazy">
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+  const tiles = document.getElementById('tiles');
+  tiles.onclick = e => {
+    const t = e.target.closest('.tile');
+    if (!t) return;
+    // больше пяти выбрать нельзя
+    if (!t.classList.contains('sel') && tiles.querySelectorAll('.sel').length >= 5) return;
+    t.classList.toggle('sel');
+  };
+  document.getElementById('go').onclick = () => {
+    const ids = [...tiles.querySelectorAll('.sel')].map(t => 'e=' + t.dataset.id);
+    location.href = '/counter' + (ids.length ? '?' + ids.join('&') : '');
+  };
+</script>
+{% endblock %}
